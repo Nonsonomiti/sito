@@ -155,9 +155,12 @@ function renderFoto(entries, root, sect, sub) {
     if (!entries || !entries.length) return vuoto(root);
 
     if (sub) {
-        const list = entries.filter(e => e.serie && slug(e.serie) === sub);
+        const nota = notaSerie(entries.filter(e => e.serie && slug(e.serie) === sub));
+        // la didascalia comune sta una volta sola sotto il titolo, non sotto ogni foto ne' nel lightbox
+        const list = entries.filter(e => e.serie && slug(e.serie) === sub).map(e => nota ? { ...e, caption: "" } : e);
         root.innerHTML = `<a class="back" href="#${sect}">&larr; tutte le foto</a>` + (list.length
             ? `<h2 class="serie-title">${escapeHtml(list[0].serie)}</h2>
+               ${nota ? `<p class="serie-nota">${escapeHtml(nota)}</p>` : ""}
                <div class="foto-grid foto-serie">${list.map((e, i) => fotoItem(e, i, true)).join("")}</div>`
             : '<p class="empty-txt">questa serie non esiste.</p>');
         return hookLightbox(root, list);
@@ -179,6 +182,12 @@ function renderFoto(entries, root, sect, sub) {
     hookLightbox(root, singole);
 }
 
+/* se tutte le foto di una serie (almeno due) hanno la stessa didascalia, quella e' la descrizione della serie */
+function notaSerie(foto) {
+    const c = foto.length > 1 && foto[0].caption;
+    return c && foto.every(e => e.caption === c) ? c : "";
+}
+
 /* src = foto grande, mini = miniatura; w/h evitano che la pagina "salti" mentre carica */
 function fotoImg(e, grande) {
     const size = e.w ? ` width="${e.w}" height="${e.h}"` : "";
@@ -196,7 +205,7 @@ function serieItem(nome, foto, sect) {
     const href = `#${sect}/${slug(nome)}`;
     return `<figure class="foto-item">
         <a href="${href}">${fotoImg(foto[0])}</a>
-        <figcaption><a href="${href}">${escapeHtml(nome)}</a> &middot; ${foto.length} foto</figcaption>
+        <figcaption><a href="${href}">${escapeHtml(nome)}</a>${notaSerie(foto) ? ` &middot; ${escapeHtml(notaSerie(foto))}` : ""} &middot; ${foto.length} foto</figcaption>
     </figure>`;
 }
 
