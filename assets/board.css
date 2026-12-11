@@ -194,6 +194,11 @@ body.desk {
     white-space: pre-line;
 }
 
+/* chi sono: piu' paragrafi di fila, il titolo e' un piccolo sottotitolo */
+.about h2 { font-size: 18px; margin-top: var(--s5); }
+.about h2:first-child { margin-top: 0; }
+.about .text { margin: var(--s2) 0 var(--s4); }
+
 /* ---------- foto ---------- */
 .foto-indice { columns: 10rem; column-gap: var(--s4); }
 .foto-item { margin: 0 0 var(--s4); break-inside: avoid; }

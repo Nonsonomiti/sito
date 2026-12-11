@@ -222,7 +222,7 @@ const SPRITES = {
         video:   { sigla: "wQ", pezzo: "queen",  dati: () => window.VIDEO,   fn: renderVideo,   w: 720, h: 540 },
         appunti: { sigla: "bR", pezzo: "rook",   dati: () => window.APPUNTI, fn: renderAppunti, w: 600, h: 400 },
         foto:    { sigla: "bB", pezzo: "bishop", dati: () => window.FOTO,    fn: renderFoto,    w: 720, h: 560 },
-        about:   { sigla: "bK", pezzo: "king",   dati: () => window.ABOUT,   fn: renderAppunti, w: 600, h: 400 },
+        about:   { sigla: "bK", pezzo: "king",   dati: () => window.ABOUT,   fn: renderAbout,   w: 600, h: 400 },
     };
     const FILE = "abcdefgh";
     const root = document.documentElement;

@@ -84,6 +84,25 @@ function renderAppunti(entries, root) {
         `<li>${riga(escapeHtml(e.title), formatDate(e.date), e.body ? linkify(e.body).replace(/^<br>/, "") : "")}</li>`).join("") + `</ul>`;
 }
 
+/* --- CHI SONO: testo continuo in serif, come un post ---
+   ogni voce e' un paragrafo; il titolo (facoltativo) fa da piccolo sottotitolo.
+   link ed email restano dentro la frase, cliccabili */
+function renderAbout(entries, root) {
+    if (!entries || !entries.length) return vuoto(root);
+    root.innerHTML = `<article class="post about">` + entries.map(e => `
+        ${e.title ? `<h2>${escapeHtml(e.title)}</h2>` : ""}
+        <p class="text">${linkInline(e.body)}</p>`).join("") + `</article>`;
+}
+
+/* come linkify ma il link resta nella riga (senza https://) e le email diventano mailto */
+function linkInline(s) {
+    return escapeHtml(s)
+        .replace(/(https?:\/\/[^\s]+?)([.,;:)]?(?:\s|$))/g, (m, url, fine) =>
+            `<a href="${url}" target="_blank" rel="noopener">${url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}</a>${fine}`)
+        .replace(/(^|[\s(])([\w.+-]+@[\w-]+\.[\w.-]*\w)/g, (m, prima, mail) =>
+            `${prima}<a href="mailto:${mail}">${mail}</a>`);
+}
+
 /* --- MUSICA ---
    i link di YouTube diventano anteprime che si ascoltano qui; gli altri restano "link" */
 function renderMusica(entries, root) {
