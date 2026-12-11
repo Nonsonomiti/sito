@@ -221,7 +221,7 @@ const SPRITES = {
         scacchi: { sigla: "wK", pezzo: "king",   dati: () => window.SCACCHI, fn: renderScacchi, w: 560, h: 360 },
         video:   { sigla: "wQ", pezzo: "queen",  dati: () => window.VIDEO,   fn: renderVideo,   w: 720, h: 540 },
         appunti: { sigla: "bR", pezzo: "rook",   dati: () => window.APPUNTI, fn: renderAppunti, w: 600, h: 400 },
-        foto:    { sigla: "bB", pezzo: "bishop", dati: () => window.FOTO,    fn: renderFoto,    w: 720, h: 560 },
+        foto:    { sigla: "bB", pezzo: "bishop", dati: () => window.FOTO,    fn: renderFoto,    w: 720, h: 560, intera: true },   // le foto si aprono a schermo intero
         about:   { sigla: "bK", pezzo: "king",   dati: () => window.ABOUT,   fn: renderAbout,   w: 600, h: 400 },
     };
     const FILE = "abcdefgh";
@@ -496,6 +496,7 @@ const SPRITES = {
         ridimensiona(el);
         el.querySelector(".ingrandisci").onclick = () => intera(el);
         el.querySelector(".titlebar").addEventListener("dblclick", ev => { if (!ev.target.closest("button") && !telefono.matches) intera(el); });
+        if (def.intera && !telefono.matches) intera(el);
         zoom(pezzi[k], el);
         return w;
     }

@@ -237,7 +237,7 @@ body.ridimensiono iframe { pointer-events: none; }
 .about .text { margin: var(--s2) 0 var(--s4); }
 
 /* ---------- foto ---------- */
-.foto-indice { columns: 10rem; column-gap: var(--s4); }
+.foto-indice { columns: 14rem; column-gap: var(--s4); }
 .foto-item { margin: 0 0 var(--s4); break-inside: avoid; }
 .foto-item img { display: block; width: 100%; height: auto; border: 1px solid var(--ink); }
 .foto-item figcaption { margin-top: var(--s2); font-size: 15px; }
@@ -245,7 +245,9 @@ body.ridimensiono iframe { pointer-events: none; }
 .serie-nota { margin: calc(-1 * var(--s4)) 0 var(--s5) !important; font-size: 15px; }   /* didascalia comune della serie, sotto il titolo */
 .foto-serie { display: grid; gap: var(--s6); }
 .foto-serie .foto-item { margin: 0; }
-.foto-serie img { max-height: 70vh; object-fit: contain; }
+/* nella serie la cornice abbraccia la foto: larghezza e altezza seguono le proporzioni dell'immagine (non si riempie la riga) */
+.foto-serie img { width: auto; max-width: 100%; height: auto; max-height: 80vh; margin: 0 auto; }
+.foto-serie figcaption { text-align: center; }
 .empty-txt { margin: 0; }
 
 #lightbox[open] {
