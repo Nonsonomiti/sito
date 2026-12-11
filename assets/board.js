@@ -427,6 +427,12 @@ const SPRITES = {
         st.setProperty("--chip", chip + "px");
         st.setProperty("--pt", pt + "px");
         punti();
+        /* centrata dalla griglia, la scacchiera puo' finire a mezzo pixel fisico (finestra di misura dispari,
+           schermi a 1x, 1,5x, 3x) e i punti si impastano: la sposto sul pixel intero piu' vicino */
+        const frame = cv.closest(".frame");
+        frame.style.translate = "";
+        const r = cv.getBoundingClientRect(), resto = v => (Math.round(v * dpr) - v * dpr) / dpr;
+        frame.style.translate = `${resto(r.left)}px ${resto(r.top)}px`;
         fondoMisura();
     }
 

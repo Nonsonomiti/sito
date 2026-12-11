@@ -30,6 +30,12 @@ function byDateDesc(a, b) {
     return (b.date || "").localeCompare(a.date || "");
 }
 
+/* copia ordinata dalla piu' recente; le voci senza data vanno in fondo.
+   A parita' di data (o senza) vince l'ultima aggiunta: per questo prima giro l'elenco */
+function recenti(entries) {
+    return entries.slice().reverse().sort(byDateDesc);
+}
+
 /* estrae l'ID da un qualsiasi link youtube (o accetta gia' l'id) */
 function youtubeId(url) {
     if (!url) return "";
@@ -38,13 +44,16 @@ function youtubeId(url) {
 }
 
 function escapeHtml(s) {
-    return (s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    return (s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
-/* escapa l'html e trasforma i link in <a> cliccabili, su una nuova riga */
+/* escapa l'html e trasforma i link in <a> cliccabili, su una nuova riga.
+   Si vede l'indirizzo senza https:// e, se e' troppo lungo, tagliato coi puntini (.lnk in board.css);
+   un punto o una virgola subito dopo il link restano fuori dal link */
 function linkify(s) {
-    return escapeHtml(s).replace(/(https?:\/\/[^\s]+)/g, url =>
-        `<br><a href="${url}" target="_blank" rel="noopener">${url}</a>`);
+    return (s || "").split(/(https?:\/\/\S+?)(?=[.,;:)]?(?:\s|$))/).map((p, i) => i % 2
+        ? `<br><a class="lnk" href="${escapeHtml(p)}" target="_blank" rel="noopener">${escapeHtml(p.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""))}</a>`
+        : escapeHtml(p)).join("");
 }
 
 function vuoto(root) {
@@ -60,7 +69,7 @@ function riga(titolo, data, nota, href) {
 /* --- BLOG: elenco di righe; un clic apre il post nella stessa finestra --- */
 function renderBlog(entries, root, sect, sub) {
     if (!entries || !entries.length) return vuoto(root);
-    const list = entries.slice().sort(byDateDesc);
+    const list = recenti(entries);
     const idOf = e => e.id || slug(e.date + "-" + e.title);
     const e = list.find(x => idOf(x) === sub);
 
@@ -107,16 +116,16 @@ function linkInline(s) {
    i link di YouTube diventano anteprime che si ascoltano qui; gli altri restano "link" */
 function renderMusica(entries, root) {
     if (!entries || !entries.length) return vuoto(root);
-    const list = entries.slice().sort(byDateDesc);
+    const list = recenti(entries);
 
     root.innerHTML = `<ul class="rows">` + list.map(e => {
         const yt = (e.links || []).filter(u => /youtu/.test(u));
         const links = (e.links || []).filter(u => !/youtu/.test(u)).map(u =>
             `<a href="${u}" target="_blank" rel="noopener">link</a>`).join(" ");
         return `<li><div class="item">
-            <span class="t">${escapeHtml(e.title)}</span><span class="d">${formatDate(e.date)}</span>
+            <span class="t">${escapeHtml(e.title).replace(/ -- /g, ' <span class="nw">--</span> ')}</span><span class="d">${formatDate(e.date)}</span>
             ${e.note ? `<span class="n">${escapeHtml(e.note)}</span>` : ""}
-            ${yt.length ? `<span class="vids">${yt.map(u => ytEmbed(youtubeId(u))).join("")}</span>` : ""}
+            ${yt.length ? `<span class="vids">${yt.map(u => ytEmbed(youtubeId(u), e.title)).join("")}</span>` : ""}
             ${links ? `<span class="n">${links}</span>` : ""}
         </div></li>`;
     }).join("") + `</ul>`;
@@ -158,7 +167,7 @@ function renderFoto(entries, root, sect, sub) {
         s.foto.push(e);
         if ((e.date || "") > s.date) s.date = e.date;
     });
-    singole.sort(byDateDesc);
+    singole.reverse().sort(byDateDesc);   // come recenti(): a parita' di data, prima l'ultima aggiunta
 
     const voci = singole.map((e, i) => ({ date: e.date, html: fotoItem(e, i) }))
         .concat(Object.keys(serie).map(nome => ({ date: serie[nome].date, html: serieItem(nome, serie[nome].foto, sect) })))
@@ -228,11 +237,11 @@ function lightbox(list, i) {
    (pagina piu' leggera, e niente cookie di YouTube finche' non lo avvii) */
 function renderVideo(entries, root) {
     if (!entries || !entries.length) return vuoto(root);
-    const list = entries.slice().sort(byDateDesc);
+    const list = recenti(entries);
 
     root.innerHTML = `<div class="video-list">` + list.map(e => `
         <div class="video-item">
-            ${ytEmbed(youtubeId(e.youtube))}
+            ${ytEmbed(youtubeId(e.youtube), e.title)}
             <p class="t">${escapeHtml(e.title || "")}</p>
             ${e.date ? `<p class="meta">${formatDate(e.date)}</p>` : ""}
         </div>`).join("") + `</div>`;
@@ -240,8 +249,8 @@ function renderVideo(entries, root) {
 }
 
 /* miniatura col tasto play (usata da video e musica) */
-function ytEmbed(id) {
-    return `<a class="video-embed" href="https://youtu.be/${id}" data-id="${id}" aria-label="guarda il video">
+function ytEmbed(id, titolo) {
+    return `<a class="video-embed" href="https://youtu.be/${id}" data-id="${id}" aria-label="guarda ${escapeHtml(titolo || "il video")}">
         <img src="https://i.ytimg.com/vi/${id}/maxresdefault.jpg" alt="" loading="lazy"
             onload="ytThumb(this)" onerror="ytThumb(this)">
     </a>`;
@@ -252,7 +261,7 @@ function hookYt(root) {
     root.querySelectorAll("a[data-id]").forEach(a => a.onclick = ev => {
         ev.preventDefault();
         a.outerHTML = `<div class="video-embed"><iframe src="https://www.youtube-nocookie.com/embed/${a.dataset.id}?autoplay=1"
-            title="video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`;
+            title="${escapeHtml(a.getAttribute("aria-label").replace(/^guarda /, ""))}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`;
     });
 }
 

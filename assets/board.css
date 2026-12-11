@@ -206,6 +206,9 @@ body.ridimensiono iframe { pointer-events: none; }
 .d, .meta { font-size: 15px; text-align: right; white-space: nowrap; }
 .n { grid-column: 1 / -1; line-height: 1.35; white-space: pre-line; }
 .url { font-size: 15px; }
+.nw { white-space: nowrap; }
+/* link lunghi negli elenchi e nei post: una riga sola, tagliata coi puntini se non ci sta */
+.lnk { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: top; }
 .vids {
     grid-column: 1 / -1; margin-top: var(--s2);
     display: grid; gap: var(--s3);
@@ -289,9 +292,11 @@ body.ridimensiono iframe { pointer-events: none; }
     .frame { font-size: 12px; }
     .win { inset: 0 !important; width: auto !important; height: auto !important; border-width: 0; box-shadow: none; z-index: 20 !important; }
     .titlebar { height: 40px; }
-    .titolo { line-height: 40px; position: relative; left: -10px; } /* ricentra il titolo rispetto alla finestra */
-    .ingrandisci, .maniglia { display: none; }
-    .chiudi { width: 44px; height: 40px; }
+    .titolo { line-height: 40px; }
+    .maniglia { display: none; }
+    /* niente schermo intero sul telefono, ma il tasto resta come spazio vuoto largo quanto "chiudi": cosi' il titolo sta al centro */
+    .ingrandisci { visibility: hidden; }
+    .chiudi, .ingrandisci { width: 44px; height: 40px; }
     .chiudi::before { inset: 14px 16px; }
     .win-body { padding: var(--s4) var(--s4) var(--s6); }
     .back, .win-body a.back { padding: var(--s2) var(--s3); }
