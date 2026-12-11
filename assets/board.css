@@ -188,7 +188,7 @@ body.ridimensiono iframe { pointer-events: none; }
 .win-body p { margin: 0; }
 
 /* testo un po' ruvido: i bordi sfumati dei caratteri diventano accesi o spenti (filtro in index.html) */
-.win-body :is(.n, .d, .meta, .url, .text, .empty p, figcaption, .empty-txt) { filter: url(#aspro); }
+.win-body :is(.n, .d, .alb, .meta, .url, .text, .empty p, figcaption, .empty-txt) { filter: url(#aspro); }
 
 /* ---------- elenchi ---------- */
 .rows { margin: 0; padding: 0; list-style: none; border: 1px solid var(--ink); }
@@ -205,8 +205,8 @@ body.ridimensiono iframe { pointer-events: none; }
 .t { font-size: 18px; line-height: 1.25; text-wrap: balance; }
 .d, .meta { font-size: 15px; text-align: right; white-space: nowrap; }
 .n { grid-column: 1 / -1; line-height: 1.35; white-space: pre-line; }
+.alb { grid-column: 1 / -1; margin-top: calc(-1 * var(--s1)); font-family: var(--font); font-size: 15px; line-height: 1.3; text-wrap: pretty; }   /* l'album, sotto il titolo in musica */
 .url { font-size: 15px; }
-.nw { white-space: nowrap; }
 /* link lunghi negli elenchi e nei post: una riga sola, tagliata coi puntini se non ci sta */
 .lnk { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: top; }
 .vids {

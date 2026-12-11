@@ -119,11 +119,14 @@ function renderMusica(entries, root) {
     const list = recenti(entries);
 
     root.innerHTML = `<ul class="rows">` + list.map(e => {
+        /* "Canzone - Artista -- Album": l'album va su una riga sua, sotto */
+        const [brano, ...resto] = (e.title || "").split(/\s+--\s+/), album = resto.join(" - ");
         const yt = (e.links || []).filter(u => /youtu/.test(u));
         const links = (e.links || []).filter(u => !/youtu/.test(u)).map(u =>
             `<a href="${u}" target="_blank" rel="noopener">link</a>`).join(" ");
         return `<li><div class="item">
-            <span class="t">${escapeHtml(e.title).replace(/ -- /g, ' <span class="nw">--</span> ')}</span><span class="d">${formatDate(e.date)}</span>
+            <span class="t">${escapeHtml(brano)}</span><span class="d">${formatDate(e.date)}</span>
+            ${album ? `<span class="alb">${escapeHtml(album)}</span>` : ""}
             ${e.note ? `<span class="n">${escapeHtml(e.note)}</span>` : ""}
             ${yt.length ? `<span class="vids">${yt.map(u => ytEmbed(youtubeId(u), e.title)).join("")}</span>` : ""}
             ${links ? `<span class="n">${links}</span>` : ""}

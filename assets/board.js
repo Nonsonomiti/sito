@@ -444,7 +444,7 @@ const SPRITES = {
         aperte[k].el.style.zIndex = ++z;
         for (const x in aperte) aperte[x].el.classList.toggle("attiva", x === k);
         for (const x in pezzi) pezzi[x].classList.toggle("on", !!aperte[x]);
-        document.title = casa(inCasa[k]) + " " + k + " - miti";
+        document.title = casa(inCasa[k]) + " " + k + " - Martino Cosci";
     }
 
     function apri(k, sub) {
