@@ -120,7 +120,6 @@ body.desk {
     margin: 0 auto; padding: 0 var(--s3);
     font-size: 16px; font-weight: normal; line-height: 21px;
     background: var(--paper);
-    position: relative; left: -10px; /* ricentra il titolo rispetto alla finestra */
 }
 
 .chiudi {
@@ -131,6 +130,41 @@ body.desk {
 .chiudi::before { content: ""; position: absolute; inset: 5px 6px; border: 1px solid var(--ink); background: var(--paper); }
 .chiudi:hover::before, .chiudi:focus-visible::before { background: var(--ink); }
 .chiudi:focus-visible { outline-offset: -3px; }
+
+/* tasto schermo intero, a destra: un quadrato con dentro un quadrato piu' piccolo, come la zoom box del vecchio Mac */
+.ingrandisci {
+    flex: none; position: relative; z-index: 1;
+    width: 24px; height: 21px; padding: 0;
+    background: var(--paper); border: 0; cursor: pointer;
+}
+.ingrandisci::before, .ingrandisci::after { content: ""; position: absolute; border: 1px solid var(--ink); }
+.ingrandisci::before { inset: 5px 6px; background: var(--paper); }
+.ingrandisci::after { left: 6px; top: 5px; width: 7px; height: 6px; }
+.win.intera .ingrandisci::after { left: auto; top: auto; right: 6px; bottom: 5px; }   /* a schermo intero il quadratino passa in basso a destra */
+.ingrandisci:hover::before, .ingrandisci:focus-visible::before { background: var(--ink); }
+.ingrandisci:hover::after, .ingrandisci:focus-visible::after { border-color: var(--paper); }
+.ingrandisci:focus-visible { outline-offset: -3px; }
+
+/* schermo intero: copre tutto, le misure di prima restano nello style per il ritorno */
+.win.intera { inset: 0 !important; width: auto !important; height: auto !important; border-width: 0; box-shadow: none; }
+
+/* maniglie invisibili per ridimensionare: lati e angoli, un po' fuori dal bordo */
+.maniglia { position: absolute; z-index: 2; touch-action: none; }
+.maniglia.n, .maniglia.s { left: 6px; right: 6px; height: 8px; cursor: ns-resize; }
+.maniglia.e, .maniglia.w { top: 6px; bottom: 6px; width: 8px; cursor: ew-resize; }
+.maniglia.n { top: -5px; }
+.maniglia.s { bottom: -5px; }
+.maniglia.e { right: -5px; }
+.maniglia.w { left: -5px; }
+.maniglia.ne, .maniglia.nw, .maniglia.se, .maniglia.sw { width: 12px; height: 12px; }
+.maniglia.ne { top: -5px; right: -5px; cursor: nesw-resize; }
+.maniglia.sw { bottom: -5px; left: -5px; cursor: nesw-resize; }
+.maniglia.nw { top: -5px; left: -5px; cursor: nwse-resize; }
+.maniglia.se { bottom: -5px; right: -5px; cursor: nwse-resize; }
+.win.intera .maniglia { display: none; }
+/* durante il ridimensionamento niente selezione di testo e niente iframe che si prendono il puntatore */
+body.ridimensiono { user-select: none; }
+body.ridimensiono iframe { pointer-events: none; }
 
 .win-body {
     flex: 1; min-height: 0; overflow: auto;
@@ -255,7 +289,8 @@ body.desk {
     .frame { font-size: 12px; }
     .win { inset: 0 !important; width: auto !important; height: auto !important; border-width: 0; box-shadow: none; z-index: 20 !important; }
     .titlebar { height: 40px; }
-    .titolo { line-height: 40px; }
+    .titolo { line-height: 40px; position: relative; left: -10px; } /* ricentra il titolo rispetto alla finestra */
+    .ingrandisci, .maniglia { display: none; }
     .chiudi { width: 44px; height: 40px; }
     .chiudi::before { inset: 14px 16px; }
     .win-body { padding: var(--s4) var(--s4) var(--s6); }

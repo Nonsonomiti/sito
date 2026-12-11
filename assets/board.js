@@ -465,7 +465,10 @@ const SPRITES = {
         el.setAttribute("role", "dialog");
         el.setAttribute("aria-label", k);
         el.innerHTML = `<div class="titlebar"><button type="button" class="chiudi" aria-label="chiudi ${k}"></button>` +
-            `<h2 class="titolo">${casa(inCasa[k])} ${k}</h2></div><div class="win-body" tabindex="0"></div>`;
+            `<h2 class="titolo">${casa(inCasa[k])} ${k}</h2>` +
+            `<button type="button" class="ingrandisci" aria-label="schermo intero" aria-pressed="false"></button></div>` +
+            `<div class="win-body" tabindex="0"></div>` +
+            ["n", "s", "e", "w", "ne", "nw", "se", "sw"].map(d => `<div class="maniglia ${d}" data-d="${d}" aria-hidden="true"></div>`).join("");
         document.body.append(el);
         const w = { el, body: el.querySelector(".win-body"), sub: null };
 
@@ -484,6 +487,9 @@ const SPRITES = {
         el.addEventListener("pointerdown", () => porta(k));
         el.querySelector(".chiudi").onclick = () => chiudi(k);
         trascina(el, el.querySelector(".titlebar"));
+        ridimensiona(el);
+        el.querySelector(".ingrandisci").onclick = () => intera(el);
+        el.querySelector(".titlebar").addEventListener("dblclick", ev => { if (!ev.target.closest("button") && !telefono.matches) intera(el); });
         zoom(pezzi[k], el);
         return w;
     }
@@ -505,7 +511,7 @@ const SPRITES = {
     /* trascinamento dalla barra del titolo (solo schermi larghi) */
     function trascina(el, barra) {
         barra.addEventListener("pointerdown", ev => {
-            if (telefono.matches || ev.button || ev.target.closest("button")) return;
+            if (telefono.matches || ev.button || ev.target.closest("button") || el.classList.contains("intera")) return;
             const ox = ev.clientX - el.offsetLeft, oy = ev.clientY - el.offsetTop;
             barra.setPointerCapture(ev.pointerId);
             const muovi = e => {
@@ -516,6 +522,49 @@ const SPRITES = {
             barra.addEventListener("pointermove", muovi);
             barra.addEventListener("pointerup", fine);
         });
+    }
+
+    /* ridimensionamento da bordi e angoli: ogni maniglia sposta i lati che ha nel nome (n s e w) */
+    const MIN_W = 240, MIN_H = 120;
+    function ridimensiona(el) {
+        el.querySelectorAll(".maniglia").forEach(m => m.addEventListener("pointerdown", ev => {
+            if (telefono.matches || ev.button || el.classList.contains("intera")) return;
+            ev.preventDefault();
+            ev.stopPropagation();
+            porta(Object.keys(aperte).find(k => aperte[k].el === el));
+            const d = m.dataset.d, x0 = ev.clientX, y0 = ev.clientY;
+            const l0 = el.offsetLeft, t0 = el.offsetTop, w0 = el.offsetWidth, h0 = el.offsetHeight;
+            m.setPointerCapture(ev.pointerId);
+            document.body.classList.add("ridimensiono");
+            const muovi = e => {
+                const dx = e.clientX - x0, dy = e.clientY - y0;
+                if (d.includes("e")) el.style.width = Math.min(Math.max(w0 + dx, MIN_W), innerWidth - l0) + "px";
+                if (d.includes("s")) el.style.height = Math.min(Math.max(h0 + dy, MIN_H), innerHeight - t0) + "px";
+                if (d.includes("w")) {
+                    const w = Math.min(Math.max(w0 - dx, MIN_W), l0 + w0);
+                    el.style.width = w + "px"; el.style.left = l0 + w0 - w + "px";
+                }
+                if (d.includes("n")) {
+                    const h = Math.min(Math.max(h0 - dy, MIN_H), t0 + h0);
+                    el.style.height = h + "px"; el.style.top = t0 + h0 - h + "px";
+                }
+            };
+            const fine = () => {
+                m.removeEventListener("pointermove", muovi); m.removeEventListener("pointerup", fine); m.removeEventListener("pointercancel", fine);
+                document.body.classList.remove("ridimensiono");
+            };
+            m.addEventListener("pointermove", muovi);
+            m.addEventListener("pointerup", fine);
+            m.addEventListener("pointercancel", fine);
+        }));
+    }
+
+    /* schermo intero e ritorno: la classe copre lo schermo, le misure di prima restano nello style e tornano togliendola */
+    function intera(el) {
+        const si = el.classList.toggle("intera");
+        const b = el.querySelector(".ingrandisci");
+        b.setAttribute("aria-pressed", si);
+        b.setAttribute("aria-label", si ? "dimensione normale" : "schermo intero");
     }
 
     /* rettangolo tratteggiato che si allarga dalla casa alla finestra, come nel vecchio Mac */
@@ -536,10 +585,11 @@ const SPRITES = {
         try { sub = i < 0 ? "" : decodeURIComponent(h.slice(i + 1)); } catch (e) {}
         if (SEZ[k]) apri(k, sub);
     }
-    /* Esc chiude la finestra in primo piano e riporta il focus sul suo pezzo */
+    /* Esc chiude la finestra in primo piano e riporta il focus sul suo pezzo (se e' a schermo intero, prima la rimpicciolisce) */
     document.addEventListener("keydown", ev => {
         const su = ev.key === "Escape" && !document.querySelector("dialog[open]") && document.querySelector(".win.attiva");
-        if (su) chiudi(Object.keys(aperte).find(k => aperte[k].el === su));
+        if (su && su.classList.contains("intera") && !telefono.matches) intera(su);
+        else if (su) chiudi(Object.keys(aperte).find(k => aperte[k].el === su));
     });
     addEventListener("hashchange", percorso);
     document.addEventListener("click", ev => {
