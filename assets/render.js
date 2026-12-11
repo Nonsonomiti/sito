@@ -205,7 +205,7 @@ function serieItem(nome, foto, sect) {
     const href = `#${sect}/${slug(nome)}`;
     return `<figure class="foto-item">
         <a href="${href}">${fotoImg(foto[0])}</a>
-        <figcaption><a href="${href}">${escapeHtml(nome)}</a>${notaSerie(foto) ? ` &middot; ${escapeHtml(notaSerie(foto))}` : ""} &middot; ${foto.length} foto</figcaption>
+        <figcaption><a href="${href}">${escapeHtml(nome)}</a>${notaSerie(foto) ? ` &middot; ${escapeHtml(notaSerie(foto))}` : ""}</figcaption>
     </figure>`;
 }
 
